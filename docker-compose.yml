@@ -1,0 +1,58 @@
+services:
+  # Servidor PHP con Apache
+  app:
+    image: php:8.2-apache
+    container_name: pescaconecta_app
+    ports:
+      - "80:80"
+    volumes:
+      - ./src:/var/www/html
+    command: >
+      sh -c "docker-php-ext-install pdo pdo_mysql && apache2-foreground"
+    depends_on:
+      - db
+
+  # Base de Datos MySQL
+  db:
+    image: mysql:8.0
+    container_name: pescaconecta_db
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_DATABASE: pescaconecta_db
+    volumes:
+      - db_data:/var/lib/mysql
+
+  # Administrador de BD
+  phpmyadmin:
+    image: phpmyadmin/phpmyadmin
+    container_name: pescaconecta_pma
+    ports:
+      - "8080:80"
+    environment:
+      PMA_HOST: db
+      PMA_USER: root
+      PMA_PASSWORD: root
+    depends_on:
+      - db
+
+  # El Live Reload usando Node (Plan B más confiable)
+  # El Live Reload con Polling para Windows
+  browsersync:
+    image: node:20-alpine
+    container_name: pescaconecta_reload
+    working_dir: /source
+    volumes:
+      - ./src:/source
+    environment:
+      # Esta variable fuerza a la librería interna a usar polling
+      - CHOKIDAR_USEPOLLING=true
+    command: >
+      sh -c "npm install -g browser-sync && 
+             browser-sync start --proxy 'app:80' --files '**/*.php' --use-polling --interval 500 --no-open"
+    ports:
+      - "3000:3000"
+    depends_on:
+      - app
+
+volumes:
+  db_data:
