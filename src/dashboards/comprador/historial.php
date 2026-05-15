@@ -10,7 +10,7 @@ if (!isset($_SESSION['user_id'])) {
 $user_id = $_SESSION['user_id'];
 
 // Consultar pedidos unidos con sus detalles y nombres de productos
-$query = "SELECT p.*, dp.cantidad_kg, dp.precio_unitario, pr.nombre as producto_nombre 
+$query = "SELECT p.*, dp.cantidad_kg, dp.precio_unitario, pr.nombre as producto_nombre, pr.imagen_url as producto_imagen
           FROM pedidos p
           LEFT JOIN detalles_pedido dp ON p.id = dp.id_pedido
           LEFT JOIN productos pr ON dp.id_producto = pr.id
@@ -41,7 +41,8 @@ foreach ($resultados as $fila) {
         $pedidos[$id_pedido]['items'][] = [
             'nombre' => $fila['producto_nombre'],
             'cantidad' => $fila['cantidad_kg'],
-            'precio' => $fila['precio_unitario']
+            'precio' => $fila['precio_unitario'],
+            'imagen' => $fila['producto_imagen'] // <-- Agregamos esto
         ];
     }
 }
@@ -106,10 +107,32 @@ foreach ($resultados as $fila) {
         }
         .historial-details.show { max-height: 500px; padding: 15px; margin-top: 15px; border: 1px solid #e2e8f0; }
 
-        .detail-item {
-            display: flex; justify-content: space-between; padding: 8px 0;
-            border-bottom: 1px dashed #e2e8f0; font-size: 0.9rem;
-        }
+        /* Contenedor de imagen y nombre */
+.detail-product-info {
+    display: flex;
+    align-items: center;
+    gap: 12px; /* Espacio entre imagen y texto */
+}
+
+/* Estilo de la pequeña miniatura */
+.detail-img {
+    width: 45px;
+    height: 45px;
+    object-fit: cover; /* Evita que la imagen se deforme */
+    border-radius: 8px;
+    background: #f1f5f9;
+    border: 1px solid #e2e8f0;
+}
+
+/* Ajuste al detail-item para que el contenido se distribuya bien */
+.detail-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center; /* Centra verticalmente imagen y precio */
+    padding: 10px 0;
+    border-bottom: 1px dashed #e2e8f0;
+    font-size: 0.9rem;
+}
         .detail-item:last-child { border: none; }
         .detail-name { font-weight: 500; color: #1e293b; }
         .detail-qty { color: #64748b; }
@@ -206,15 +229,21 @@ foreach ($resultados as $fila) {
                             
                         </div>
 
-                        <button class="historial-toggle-btn" onclick="toggleDetails(<?php echo $p['id']; ?>, this)">
+                        <!--<button class="historial-toggle-btn" onclick="toggleDetails(<?php echo $p['id']; ?>, this)">
                             <iconify-icon icon="solar:alt-arrow-down-linear" width="20"></iconify-icon>
-                        </button>
+                        </button> MODIFICADO: Ahora se muestra todo por default no hay botón -->
 
-                        <div class="historial-details" id="details-<?php echo $p['id']; ?>">
+                        <div class="historial-details show" id="details-<?php echo $p['id']; ?>">
                             <p style="font-size: 0.8rem; font-weight: 700; margin-bottom: 10px; color: #64748b;">PRODUCTOS EN ESTE PEDIDO:</p>
                             <?php foreach ($p['items'] as $item): ?>
                                 <div class="detail-item">
-                                    <span class="detail-name"><?php echo $item['nombre']; ?></span>
+                                    <!-- Contenedor para imagen + nombre -->
+                                    <div class="detail-product-info">
+                                        <img src="../../uploads/productos/<?php echo $item['imagen']; ?>" 
+                                            alt="<?php echo $item['nombre']; ?>" 
+                                            class="detail-img">
+                                        <span class="detail-name"><?php echo $item['nombre']; ?></span>
+                                    </div>
                                     <span class="detail-qty"><?php echo $item['cantidad']; ?> Kg x $<?php echo number_format($item['precio'], 2); ?></span>
                                 </div>
                             <?php endforeach; ?>
@@ -242,12 +271,13 @@ foreach ($resultados as $fila) {
             document.getElementById('cartDropdown').classList.toggle('show');
         }
 
-        // Dropdown de los detalles del pedido
+        /* Dropdown de los detalles del pedido
+        MODIFICADO: Ahora se muestra todo por default
         function toggleDetails(id, btn) {
             const details = document.getElementById('details-' + id);
             details.classList.toggle('show');
             btn.classList.toggle('active');
-        }
+        } */
 
         window.addEventListener('click', function(e) {
             const wrapper = document.querySelector('.cart-wrapper');

@@ -437,6 +437,34 @@ tbody tr:hover {
     background-color: #fcfcfc;
 }
 
+.btn-pdf {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: #ff4b2b; /* Un color cálido para PDF */
+    background: linear-gradient(to right, #ff4b2b, #ff416c);
+    color: white;
+    border: none;
+    padding: 10px 20px;
+    border-radius: 12px;
+    font-family: 'Poppins';
+    font-size: 0.85rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    box-shadow: 0 4px 15px rgba(255, 75, 43, 0.2);
+}
+
+.btn-pdf:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(255, 75, 43, 0.3);
+    opacity: 0.9;
+}
+
+.btn-pdf iconify-icon {
+    font-size: 1.2rem;
+}
+
 .text-success {
     color: #27ae60;
     font-weight: 700;
